@@ -42,4 +42,10 @@ npm run build         # Production asset build into dist/site (also runs in npm 
 
 Pull requests get no hosted preview (Foreman's D-446). CI's `preview-check` job builds the site on CI's own machine, serves it on 127.0.0.1 and checks that the gallery loads and serves the head commit; see the [deploy runbook](./runbooks/deploy.md).
 
+## Screenshots for Foreman's design pick and visual check
+
+On each pull request, the Screenshots workflow (`.github/workflows/screenshots.yml`) renders three bundles in one job, with the Chrome on GitHub's runner, and uploads each as an artifact Foreman reads by commit: the gallery (every entry and variant, in the gallery's render mode, `gallery/shot-mode.ts`), the design options the pull request changes (`design/<area>/<feature>/options/<name>/index.html`), and every option folder at the head. Foreman shows the options to you as the design pick, and compares the built components with the option you picked (its D-242, D-281). An option page may load only files inside its own folder.
+
+The render step is Foreman's own, copied here at Foreman's paths so it stays the same code: `scripts/render-screenshots.ts`, `scripts/lib/screenshot-bundle.ts`, `src/core/screenshot-manifest.ts` (the manifest Foreman reads), `src/core/visual-diff.ts` (its types) and `src/adapters/screenshots/png.ts`. Change them only by copying Foreman's newer versions (Foreman's D-500); Foreman does not read screenshots from a pull request that changes them.
+
 See [ADR 0004](./decisions/0004-component-gallery.md) for hosting choices and [ADR 0007](./decisions/0007-worker-backend-and-staging-build.md) for the landing page and the Worker beside the gallery. [ADR 0005](./decisions/0005-preview-worker-isolation.md) (preview Worker isolation) is superseded.

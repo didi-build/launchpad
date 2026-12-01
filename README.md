@@ -32,6 +32,7 @@ This repository **is** the template: it stays green with `launchpadTemplate: tru
 | `.github/workflows/bootstrap.yml`            | Auto `init-project` + repo settings on template create / retry; only `.github/scripts/` receives the token                                                    |
 | `.github/workflows/ci.yml`                   | PR/push CI, Foreman's `preview-check` (the site and the Worker run on CI's own machine), and the `staging-site` build                                         |
 | `.github/workflows/dependabot-automerge.yml` | Merge green Dependabot PRs (only automation exception)                                                                                                        |
+| `.github/workflows/screenshots.yml`          | Foreman's screenshots on each pull request: the gallery and the design options, for its design pick and visual check                                          |
 | `.github/scripts/`                           | The scripts those workflows run: Bootstrap's protected steps, the preview check and the staging build's layout                                                |
 
 ## Maintainer commands
