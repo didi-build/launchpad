@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+# npm's download cache, when a tool keeps it in the project folder
+.npm/
 
 # Build output
 dist/

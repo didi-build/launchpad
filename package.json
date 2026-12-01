@@ -33,11 +33,11 @@
   },
   "lint-staged": {
     "*": "node scripts/check-conflict-markers.mjs",
-    "*.{js,mjs,cjs,ts}": [
+    "*.{js,mjs,cjs,ts,tsx,jsx}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,md,yml,yaml}": [
+    "*.{json,md,yml,yaml,css,html}": [
       "prettier --write"
     ]
   },

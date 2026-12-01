@@ -3,3 +3,6 @@ dist/
 coverage/
 test-results/
 package-lock.json
+# Exploration option pages: the runner captures them as committed, and QA compares against
+# that capture, so they are never reformatted after the Designer commits them.
+design/**/options/
