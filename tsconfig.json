@@ -14,7 +14,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "types": ["node", "vite/client"],
-    "allowJs": true
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
   "include": [
     "src/**/*.ts",
@@ -23,6 +25,7 @@
     "components/**/*.ts",
     "components/**/*.tsx",
     "test/**/*.ts",
+    "scripts/**/*.ts",
     "vite.config.ts",
     "scripts/lib/launchpad-attribution.mjs",
     "vitest.config.ts",
