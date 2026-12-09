@@ -81,7 +81,9 @@ const PINNED_IMAGE = `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:${"f".re
 
 describe("the render step's renderer image (unit: no browser)", () => {
   it("refuses a RENDERER_IMAGE that is not pinned by digest, before it launches a browser", () => {
-    const commit = git(process.cwd(), "rev-parse", "HEAD");
+    // Any well-formed commit: the image is checked before git or a browser, so this runs in a
+    // copy of the repository that is not a git checkout too (Launchpad's template-smoke job).
+    const commit = "a".repeat(40);
     for (const image of ["mcr.microsoft.com/playwright:v1.65.1-noble", ""]) {
       const result = render(
         ["--kind", "gallery", "--commit", commit, "--out", join(scratch(), "x")],
