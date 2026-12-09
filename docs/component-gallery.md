@@ -20,6 +20,7 @@ For Linear status names and handoffs (design ticket, developer counterpart, Diad
 | -------------------------- | --------------------------------------------------------------------------------------- |
 | `design/<area>/<feature>/` | Design specs (`spec.md` per feature); index in [design/README.md](../design/README.md)  |
 | `components/`              | Gallery components and `*.gallery.ts` metadata (variants, props, spec link)             |
+| `screens/<feature>/`       | Screen entries, `<screen>.screen.tsx`, found by path (Foreman's ADR 0120)               |
 | `gallery/`                 | Gallery app at `/gallery` (`gallery/index.html`, registry, layout, styles); not the app |
 
 Gallery metadata may import spec markdown at build time for display; specs remain designer-only at edit time.
@@ -31,6 +32,14 @@ Gallery metadata may import spec markdown at build time for display; specs remai
 3. Add `<name>.gallery.ts` exporting a `GalleryEntry` (see `components/example-button/example-button.gallery.ts`).
 4. Register it in `gallery/registry.ts`.
 5. Run `npm run build` and open `/gallery/` locally with `npm run dev:gallery`.
+
+An entry's `specPath` and `specMarkdown` are optional (Foreman's ADR 0120 section 4): a component approved as part of a screen has no spec. Only entries with a spec are in CI's gallery bundle.
+
+## Add a screen (Foreman's ADR 0120)
+
+A screen is a whole page put together from the project's components and filled with realistic sample content. Each screen entry is one file, `screens/<feature>/<screen>.screen.tsx`, that exports `screen`, a `ScreenEntry` (`gallery/lib/types.ts`): its id `<feature>/<screen>` (the folder and the file's name), a title, the screen component and its sample props. See the sample, `screens/example/welcome.screen.tsx`.
+
+The gallery finds screen entries by their path with Vite's glob import (`gallery/screens.ts`), so nobody edits a registry: every `screens/<feature>/<screen>.screen.tsx` and, while exploring, every `design/<area>/<feature>/options/<name>/screens/<screen>.screen.tsx`. A screen keeps its id when it moves from its option folder to `screens/<feature>/`. The gallery shows each screen after the components, at phone width, with a link that opens it alone (`/gallery?screen=<file>`). A screen file that exports no `screen` fails the gallery build.
 
 ## Local development
 
@@ -44,7 +53,9 @@ Pull requests get no hosted preview (Foreman's D-446). CI's `preview-check` job 
 
 ## Screenshots for Foreman's design pick and visual check
 
-On each pull request, the Screenshots workflow (`.github/workflows/screenshots.yml`) renders three bundles in one job, in Playwright's container image pinned by digest (Foreman's ADR 0120 and D-540, so the same commit always draws the same pixels), and uploads each as an artifact Foreman reads by commit: the gallery (every entry and variant, in the gallery's render mode, `gallery/shot-mode.ts`), the design options the pull request changes (`design/<area>/<feature>/options/<name>/index.html`), and every option folder at the head. Foreman shows the options to you as the design pick, and compares the built components with the option you picked (its D-242, D-281). An option page may load only files inside its own folder.
+On each pull request, the Screenshots workflow (`.github/workflows/screenshots.yml`) renders three bundles in one job, in Playwright's container image pinned by digest (Foreman's ADR 0120 and D-540, so the same commit always draws the same pixels), and uploads each as an artifact Foreman reads by commit: the gallery (every variant of each entry that links a spec, in the gallery's render mode, `gallery/shot-mode.ts`), the design options the pull request changes (`design/<area>/<feature>/options/<name>/index.html`), and every option folder at the head. Foreman shows the options to you as the design pick, and compares the built components with the option you picked (its D-242, D-281). An option page may load only files inside its own folder.
+
+Last, the same job renders every screen entry alone at phone width (375 px wide, the whole page, light mode, scale 1), with the clock frozen at 2026-06-17T09:41:00Z and seeded randomness so a screen that shows today's date or random sample values draws the same every time, and uploads them as `foreman-screenshots-screens` (manifest version 2, Foreman's ADR 0120 slice 2 and D-541). The determinism jobs check the screens too, which is why the sample screen `screens/example/welcome.screen.tsx` stays until the project has screens of its own. Foreman does not read the screens bundle yet.
 
 The render step is Foreman's own, copied here at Foreman's paths so it stays the same code: `scripts/render-screenshots.ts`, `scripts/lib/screenshot-bundle.ts`, `src/core/screenshot-manifest.ts` (the manifest Foreman reads), `src/core/visual-diff.ts` (its types), `src/adapters/screenshots/png.ts`, and `scripts/compare-renders.ts`, which the workflow's determinism jobs use to check that renders match pixel for pixel. Change them only by copying Foreman's newer versions (Foreman's D-500); Foreman does not read screenshots from a pull request that changes them.
 
