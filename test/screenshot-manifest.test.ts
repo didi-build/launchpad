@@ -1,6 +1,7 @@
 // The screenshot manifest's renderer field and the raster fingerprint (ADR 0120 slice 1, copied
 // from Foreman's D-540). The renderer records which pinned image and browser drew a bundle; the
-// fingerprint is what CI's determinism check (scripts/compare-renders.ts) compares.
+// fingerprint is what CI's determinism check (scripts/compare-renders.ts) compares. Also the
+// gallery manifest, version 2 with no spec copies (Foreman's ADR 0120 slice 6c, D-552).
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
@@ -17,7 +18,7 @@ import { solidRaster } from "../src/core/visual-diff.ts";
 const HEAD = "a".repeat(40);
 
 const gallery = (extra: Record<string, unknown> = {}) => ({
-  foremanScreenshots: 1,
+  foremanScreenshots: 2,
   kind: "gallery",
   commit: HEAD,
   shots: [
@@ -28,10 +29,8 @@ const gallery = (extra: Record<string, unknown> = {}) => ({
       sha256: "0".repeat(64),
       width: 10,
       height: 10,
-      specPath: "design/gallery/example-button/spec.md",
     },
   ],
-  specs: [],
   ...extra,
 });
 
@@ -98,5 +97,66 @@ describe("rasterFingerprint", () => {
     );
     // Through the PNG reader, an image written twice gives the same fingerprint.
     expect(rasterFingerprint(decodePng(encodePng(base)))).toBe(rasterFingerprint(base));
+  });
+});
+
+describe("the gallery manifest, version 2 (unit: ADR 0120 slice 6c, D-552)", () => {
+  const shot = (extra: Record<string, unknown> = {}) => ({
+    component: "example-button",
+    variant: "Primary",
+    file: "gallery/example-button/Primary.png",
+    sha256: "0".repeat(64),
+    width: 120,
+    height: 48,
+    ...extra,
+  });
+  const gallery = (
+    list: unknown[] = [shot()],
+    extra: Record<string, unknown> = {},
+  ) => ({
+    foremanScreenshots: 2,
+    kind: "gallery",
+    commit: HEAD,
+    shots: list,
+    ...extra,
+  });
+  const readGallery = (value: unknown) =>
+    readScreenshotManifest(value, HEAD, "gallery");
+
+  it("reads each shot with its component, variant, file, hash and size, and no spec", () => {
+    const other = shot({
+      component: "chat-bubble",
+      file: "gallery/chat-bubble/Primary.png",
+    });
+    expect(readGallery(gallery([shot(), other]))).toEqual({
+      manifest: { kind: "gallery", commit: HEAD, shots: [shot(), other] },
+    });
+  });
+
+  it("refuses version 1, a spec list and a shot that names its spec", () => {
+    expect(readGallery(gallery(undefined, { foremanScreenshots: 1 }))).toEqual({
+      problem: "the manifest is not version 2 of the screenshot manifest",
+    });
+    // The version 1 shape the kits wrote before D-552.
+    expect(
+      readGallery({
+        foremanScreenshots: 1,
+        kind: "gallery",
+        commit: HEAD,
+        shots: [shot({ specPath: "design/gallery/example-button/spec.md" })],
+        specs: [],
+      }),
+    ).toEqual({ problem: "the manifest is not version 2 of the screenshot manifest" });
+    expect(readGallery(gallery(undefined, { specs: [] }))).toEqual({
+      problem: "the manifest is not version 2 of the screenshot manifest",
+    });
+    expect(
+      readGallery(
+        gallery([shot({ specPath: "design/gallery/example-button/spec.md" })]),
+      ),
+    ).toEqual({ problem: "a gallery entry has the wrong fields" });
+    expect(readGallery(gallery([shot({ specPath: null })]))).toEqual({
+      problem: "a gallery entry has the wrong fields",
+    });
   });
 });

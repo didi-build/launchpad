@@ -57,9 +57,9 @@ describe("the screens manifest, version 2 (unit: ADR 0120 slice 2)", () => {
     });
   });
 
-  it("keeps the old kinds at version 1 and the screens kind at version 2", () => {
+  it("keeps the options kinds at version 1 and the gallery and screens kinds at version 2", () => {
     expect(MANIFEST_VERSIONS).toEqual({
-      gallery: 1,
+      gallery: 2,
       options: 1,
       "head-options": 1,
       screens: 2,
@@ -67,12 +67,11 @@ describe("the screens manifest, version 2 (unit: ADR 0120 slice 2)", () => {
     expect(read(screens(undefined, { foremanScreenshots: 1 }))).toEqual({
       problem: "the manifest is not version 2 of the screenshot manifest",
     });
-    // A version 2 manifest is never one of the old kinds, whatever it holds.
-    for (const kind of ["gallery", "options", "head-options"] as const) {
-      const old = kind === "gallery" ? { shots: [], specs: [] } : { options: [] };
+    // A version 2 manifest is never one of the options kinds, whatever it holds.
+    for (const kind of ["options", "head-options"] as const) {
       expect(
         readScreenshotManifest(
-          { foremanScreenshots: 2, kind, commit: COMMIT, ...old },
+          { foremanScreenshots: 2, kind, commit: COMMIT, options: [] },
           COMMIT,
           kind,
         ),
@@ -81,7 +80,7 @@ describe("the screens manifest, version 2 (unit: ADR 0120 slice 2)", () => {
       });
     }
     expect(readScreenshotManifest(screens(), COMMIT, "gallery")).toEqual({
-      problem: "the manifest is not version 1 of the screenshot manifest",
+      problem: "the manifest is not version 2 of the screenshot manifest",
     });
   });
 
